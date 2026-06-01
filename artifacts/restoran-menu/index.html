@@ -7,28 +7,28 @@
     <meta name="description" content="AL-RISALA Restoran Menüsü" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
-
-    <!-- Preload banner image so header appears instantly -->
     <link rel="preload" as="image" href="/images/banner-bg.webp" fetchpriority="high" />
 
-    <!-- Critical inline styles for the app shell skeleton -->
     <style>
-      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-      html, body { height: 100%; background: #F8F5F2; font-family: Inter, sans-serif; }
-      #root { min-height: 100dvh; }
-
-      /* App shell — visible before JS loads */
+      /* Scoped ONLY to the shell — no global resets */
       #app-shell {
-        max-width: 430px;
-        margin: 0 auto;
-        min-height: 100dvh;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #F8F5F2;
         display: flex;
         flex-direction: column;
-        background: #F8F5F2;
+        align-items: center;
+        overflow: hidden;
       }
-
-      /* Header skeleton */
-      .shell-header {
+      #app-shell-inner {
+        width: 100%;
+        max-width: 430px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      #app-shell-header {
         position: relative;
         width: 100%;
         min-height: 160px;
@@ -37,173 +37,152 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
         padding: 2rem 1.5rem 1rem;
+        overflow: hidden;
+        flex-shrink: 0;
       }
-      .shell-header::before {
+      #app-shell-header::before {
         content: "";
         position: absolute;
         inset: 0;
         background: url('/images/banner-bg.webp') center/cover no-repeat;
         opacity: 0.35;
       }
-      .shell-header-text {
-        position: relative;
-        text-align: center;
-      }
-      .shell-sup {
+      #app-shell-title-wrap { position: relative; text-align: center; }
+      #app-shell-sup {
         color: rgba(212,175,55,0.7);
         font-size: 10px;
         letter-spacing: 0.35em;
         font-weight: 700;
         margin-bottom: 8px;
+        font-family: sans-serif;
       }
-      .shell-title {
+      #app-shell-title {
         color: #fff;
         font-size: 1.875rem;
         font-weight: 700;
         letter-spacing: 0.15em;
         text-transform: uppercase;
+        font-family: Georgia, serif;
+        margin: 0;
       }
-      .shell-sub {
+      #app-shell-sub {
         color: rgba(212,175,55,0.9);
         font-size: 0.875rem;
         font-weight: 700;
         letter-spacing: 0.3em;
         margin-top: 4px;
+        font-family: sans-serif;
       }
-      .shell-divider {
+      #app-shell-divider {
         display: flex;
         align-items: center;
         gap: 12px;
         margin-top: 12px;
         width: 192px;
       }
-      .shell-divider-line { flex: 1; height: 1px; background: rgba(212,175,55,0.6); }
-      .shell-divider-dot { color: rgba(212,175,55,0.8); font-size: 9px; }
+      .asd-line { flex: 1; height: 1px; background: rgba(212,175,55,0.6); }
+      .asd-dot { color: rgba(212,175,55,0.8); font-size: 9px; font-family: sans-serif; }
 
-      /* Tab bar skeleton */
-      .shell-tabs {
-        background: #F8F5F2;
+      #app-shell-tabs {
+        width: 100%;
         display: flex;
         gap: 8px;
         padding: 12px 24px;
         overflow: hidden;
         border-bottom: 1px solid rgba(0,0,0,0.06);
+        background: #F8F5F2;
+        flex-shrink: 0;
+        box-sizing: border-box;
       }
-      .shell-tab {
+      .ast {
         height: 32px;
         border-radius: 999px;
-        background: #E8E3DC;
         flex-shrink: 0;
-        animation: shimmer 1.4s infinite;
+        animation: asShimmer 1.4s ease-in-out infinite;
       }
-      .shell-tab:first-child { width: 52px; background: #C1440E; }
-      .shell-tab:nth-child(2) { width: 68px; }
-      .shell-tab:nth-child(3) { width: 90px; }
-      .shell-tab:nth-child(4) { width: 56px; }
-      .shell-tab:nth-child(5) { width: 72px; }
-      .shell-tab:nth-child(6) { width: 84px; }
+      .ast:nth-child(1) { width: 52px; background: #C1440E; animation: none; }
+      .ast:nth-child(2) { width: 80px; background: #E8E3DC; }
+      .ast:nth-child(3) { width: 100px; background: #E8E3DC; animation-delay: .15s; }
+      .ast:nth-child(4) { width: 64px; background: #E8E3DC; animation-delay: .3s; }
+      .ast:nth-child(5) { width: 72px; background: #E8E3DC; animation-delay: .45s; }
+      .ast:nth-child(6) { width: 88px; background: #E8E3DC; animation-delay: .6s; }
 
-      /* Card grid skeleton */
-      .shell-grid {
+      #app-shell-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 16px;
-        padding: 24px 16px;
+        padding: 16px;
         flex: 1;
+        overflow: hidden;
+        box-sizing: border-box;
       }
-      .shell-card {
+      .asc {
         border-radius: 20px;
         overflow: hidden;
         background: #fff;
         box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-        animation: shimmer 1.4s infinite;
+        display: flex;
+        flex-direction: column;
       }
-      .shell-card-img {
+      .asc-img {
         width: 100%;
         aspect-ratio: 1;
         background: #EDE8E2;
+        animation: asShimmer 1.4s ease-in-out infinite;
       }
-      .shell-card-body { padding: 12px; }
-      .shell-card-title {
-        height: 14px;
-        background: #E8E3DC;
-        border-radius: 6px;
-        margin-bottom: 8px;
-        width: 80%;
-      }
-      .shell-card-desc {
-        height: 10px;
-        background: #EDE8E2;
-        border-radius: 4px;
-        margin-bottom: 6px;
-        width: 100%;
-      }
-      .shell-card-desc2 {
-        height: 10px;
-        background: #EDE8E2;
-        border-radius: 4px;
-        width: 60%;
-        margin-bottom: 10px;
-      }
-      .shell-card-price {
-        height: 16px;
-        background: rgba(193,68,14,0.15);
-        border-radius: 6px;
-        width: 50%;
-      }
+      .asc:nth-child(2) .asc-img { animation-delay: .2s; }
+      .asc:nth-child(3) .asc-img { animation-delay: .4s; }
+      .asc:nth-child(4) .asc-img { animation-delay: .6s; }
+      .asc-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+      .asc-t { height: 13px; background: #E8E3DC; border-radius: 5px; width: 75%; animation: asShimmer 1.4s ease-in-out infinite; }
+      .asc-d { height: 10px; background: #EDE8E2; border-radius: 4px; animation: asShimmer 1.4s ease-in-out infinite; animation-delay: .1s; }
+      .asc-d2 { height: 10px; background: #EDE8E2; border-radius: 4px; width: 55%; animation: asShimmer 1.4s ease-in-out infinite; animation-delay: .2s; }
+      .asc-p { height: 15px; background: rgba(193,68,14,.15); border-radius: 5px; width: 45%; margin-top: 4px; }
 
-      @keyframes shimmer {
+      @keyframes asShimmer {
         0%, 100% { opacity: 1; }
-        50% { opacity: 0.6; }
+        50% { opacity: 0.55; }
       }
-
-      /* Hide shell once React mounts */
-      #root:not(:empty) ~ #app-shell,
-      #root:not(:empty) + #app-shell { display: none; }
     </style>
   </head>
   <body>
     <div id="root"></div>
 
-    <!-- Visible immediately, no JS needed -->
+    <!-- App shell — pozisyon fixed, React içeriğini HİÇ etkilemez -->
     <div id="app-shell">
-      <div class="shell-header">
-        <div class="shell-header-text">
-          <p class="shell-sup">مطعم</p>
-          <h1 class="shell-title">AL-RISALA</h1>
-          <p class="shell-sub">الرسالة</p>
-          <div class="shell-divider">
-            <div class="shell-divider-line"></div>
-            <span class="shell-divider-dot">✦</span>
-            <div class="shell-divider-line"></div>
+      <div id="app-shell-inner">
+        <div id="app-shell-header">
+          <div id="app-shell-title-wrap">
+            <p id="app-shell-sup">مطعم</p>
+            <h1 id="app-shell-title">AL-RISALA</h1>
+            <p id="app-shell-sub">الرسالة</p>
+            <div id="app-shell-divider">
+              <div class="asd-line"></div>
+              <span class="asd-dot">✦</span>
+              <div class="asd-line"></div>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="shell-tabs">
-        <div class="shell-tab"></div>
-        <div class="shell-tab"></div>
-        <div class="shell-tab"></div>
-        <div class="shell-tab"></div>
-        <div class="shell-tab"></div>
-        <div class="shell-tab"></div>
-      </div>
-      <div class="shell-grid">
-        <div class="shell-card"><div class="shell-card-img"></div><div class="shell-card-body"><div class="shell-card-title"></div><div class="shell-card-desc"></div><div class="shell-card-desc2"></div><div class="shell-card-price"></div></div></div>
-        <div class="shell-card"><div class="shell-card-img"></div><div class="shell-card-body"><div class="shell-card-title"></div><div class="shell-card-desc"></div><div class="shell-card-desc2"></div><div class="shell-card-price"></div></div></div>
-        <div class="shell-card"><div class="shell-card-img"></div><div class="shell-card-body"><div class="shell-card-title"></div><div class="shell-card-desc"></div><div class="shell-card-desc2"></div><div class="shell-card-price"></div></div></div>
-        <div class="shell-card"><div class="shell-card-img"></div><div class="shell-card-body"><div class="shell-card-title"></div><div class="shell-card-desc"></div><div class="shell-card-desc2"></div><div class="shell-card-price"></div></div></div>
+        <div id="app-shell-tabs">
+          <div class="ast"></div><div class="ast"></div><div class="ast"></div>
+          <div class="ast"></div><div class="ast"></div><div class="ast"></div>
+        </div>
+        <div id="app-shell-grid">
+          <div class="asc"><div class="asc-img"></div><div class="asc-body"><div class="asc-t"></div><div class="asc-d"></div><div class="asc-d2"></div><div class="asc-p"></div></div></div>
+          <div class="asc"><div class="asc-img"></div><div class="asc-body"><div class="asc-t"></div><div class="asc-d"></div><div class="asc-d2"></div><div class="asc-p"></div></div></div>
+          <div class="asc"><div class="asc-img"></div><div class="asc-body"><div class="asc-t"></div><div class="asc-d"></div><div class="asc-d2"></div><div class="asc-p"></div></div></div>
+          <div class="asc"><div class="asc-img"></div><div class="asc-body"><div class="asc-t"></div><div class="asc-d"></div><div class="asc-d2"></div><div class="asc-p"></div></div></div>
+        </div>
       </div>
     </div>
 
     <script type="module" src="/src/main.tsx"></script>
 
-    <!-- Service Worker registration -->
     <script>
       if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        window.addEventListener("load", function() {
+          navigator.serviceWorker.register("/sw.js").catch(function() {});
         });
       }
     </script>
