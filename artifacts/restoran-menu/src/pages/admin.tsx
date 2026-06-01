@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { INITIAL_MENU, INITIAL_CATEGORIES } from "@/lib/initial-data";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -365,8 +366,8 @@ function AdminDashboard({ onLogout, lang, updateLang }: { onLogout: () => void; 
 
 /* ═══════════════════════ DASHBOARD TAB ═══════════════════════ */
 function DashboardTab({ setActiveTab, lang }: { setActiveTab: (t: Tab) => void; lang: AdminLang }) {
-  const { data: menu = [] }   = useQuery<MenuItem[]>({ queryKey: ["admin-menu"],   queryFn: async () => { const r = await fetch(`${API_BASE}/menu`); return r.json(); } });
-  const { data: tables = [] } = useQuery<Table[]>({    queryKey: ["admin-tables"], queryFn: async () => { const r = await authFetch(`${API_BASE}/tables`); return r.json(); } });
+  const { data: menu = [] }   = useQuery<MenuItem[]>({ queryKey: ["admin-menu"],   queryFn: async () => { const r = await fetch(`${API_BASE}/menu`); return r.json(); }, placeholderData: INITIAL_MENU as unknown as MenuItem[], staleTime: 30_000 });
+  const { data: tables = [] } = useQuery<Table[]>({    queryKey: ["admin-tables"], queryFn: async () => { const r = await authFetch(`${API_BASE}/tables`); return r.json(); }, staleTime: 30_000 });
 
   const occupiedTables = tables.filter(tb => tb.status === "occupied").length;
 
@@ -424,11 +425,15 @@ function MenuTab({ lang }: { lang: AdminLang }) {
 
   const { data: menu = [] } = useQuery<MenuItem[]>({
     queryKey: ["admin-menu"],
-    queryFn: async () => { const r = await fetch(`${API_BASE}/menu?showHidden=1`); return r.json(); }
+    queryFn: async () => { const r = await fetch(`${API_BASE}/menu?showHidden=1`); return r.json(); },
+    placeholderData: INITIAL_MENU as unknown as MenuItem[],
+    staleTime: 30_000,
   });
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ["admin-categories"],
-    queryFn: async () => { const r = await fetch(`${API_BASE}/categories`); return r.json(); }
+    queryFn: async () => { const r = await fetch(`${API_BASE}/categories`); return r.json(); },
+    placeholderData: INITIAL_CATEGORIES as unknown as Category[],
+    staleTime: 30_000,
   });
 
   const deleteMutation = useMutation({
@@ -940,7 +945,7 @@ function CategoriesTab({ lang }: { lang: AdminLang }) {
   const [editCat, setEditCat]   = useState<Category | null>(null);
   const [form, setForm]         = useState({ id: "", tr: "", en: "", or: "", am: "" });
 
-  const { data: categories = [] } = useQuery<Category[]>({ queryKey: ["admin-categories"], queryFn: async () => { const r = await fetch(`${API_BASE}/categories`); return r.json(); } });
+  const { data: categories = [] } = useQuery<Category[]>({ queryKey: ["admin-categories"], queryFn: async () => { const r = await fetch(`${API_BASE}/categories`); return r.json(); }, placeholderData: INITIAL_CATEGORIES as unknown as Category[], staleTime: 30_000 });
   const saveMutation = useMutation({
     mutationFn: async (data: any) => {
       const isEdit = !!editCat;
@@ -1110,7 +1115,7 @@ function TablesTab({ lang }: { lang: AdminLang }) {
   const [showAdd, setShowAdd] = useState(false);
   const [newLoc, setNewLoc]   = useState("");
 
-  const { data: tables = [] } = useQuery<Table[]>({ queryKey: ["admin-tables"], queryFn: async () => { const r = await authFetch(`${API_BASE}/tables`); return r.json(); } });
+  const { data: tables = [] } = useQuery<Table[]>({ queryKey: ["admin-tables"], queryFn: async () => { const r = await authFetch(`${API_BASE}/tables`); return r.json(); }, staleTime: 30_000 });
   const addMutation = useMutation({
     mutationFn: async () => { await authFetch(`${API_BASE}/tables`, { method: "POST", body: JSON.stringify({ name: `Table ${(tables.length || 0) + 1}`, location: newLoc || "Indoor" }) }); },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["admin-tables"] }); setShowAdd(false); setNewLoc(""); }

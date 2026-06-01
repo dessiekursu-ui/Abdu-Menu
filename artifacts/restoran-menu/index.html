@@ -7,12 +7,35 @@
     <meta name="description" content="AL-RISALA Restoran Menüsü" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
-    <!-- Banner + ilk 4 kart resmi HTML parse edilir edilmez paralel iniyor -->
-    <link rel="preload" as="image" href="/images/banner-bg.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/images/mercimek.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/images/humus.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/images/cacik.webp" fetchpriority="high" />
-    <link rel="preload" as="image" href="/images/sigara-boregi.webp" fetchpriority="high" />
+    <!-- Müşteri menü sayfasında resimleri önceden indir, admin/garson sayfalarında gerek yok -->
+    <script>
+      (function() {
+        var p = window.location.pathname;
+        var isMenu = p.indexOf('/masa/') !== -1;
+        var isStaff = p.indexOf('/admin') !== -1 || p.indexOf('/garson') !== -1;
+        // Admin/garson sayfalarında app-shell'i hemen gizle (restoran banner'ı gösterme)
+        if (isStaff) {
+          document.write('<style>#app-shell{display:none!important}</style>');
+        }
+        // Menü sayfası değilse image preload'ları çıkar (bant genişliği tasarrufu)
+        if (!isMenu) {
+          window.__skipImagePreload = true;
+        }
+      })();
+    </script>
+    <link id="pl-banner" rel="preload" as="image" href="/images/banner-bg.webp" fetchpriority="high" />
+    <link id="pl-1" rel="preload" as="image" href="/images/mercimek.webp" fetchpriority="high" />
+    <link id="pl-2" rel="preload" as="image" href="/images/humus.webp" fetchpriority="high" />
+    <link id="pl-3" rel="preload" as="image" href="/images/cacik.webp" fetchpriority="high" />
+    <link id="pl-4" rel="preload" as="image" href="/images/sigara-boregi.webp" fetchpriority="high" />
+    <script>
+      if (window.__skipImagePreload) {
+        ['pl-banner','pl-1','pl-2','pl-3','pl-4'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.parentNode.removeChild(el);
+        });
+      }
+    </script>
 
     <style>
       /* Scoped ONLY to the shell — no global resets */

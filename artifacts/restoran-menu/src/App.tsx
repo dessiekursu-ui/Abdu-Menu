@@ -1,13 +1,16 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import MenuPage from "@/pages/menu";
-import WaiterPage from "@/pages/waiter";
-import AdminPage from "@/pages/admin";
 import { ChefHat, Settings, QrCode } from "lucide-react";
+
+/* Admin ve garson sayfalarını lazy load et —
+   müşteri menüsü açılırken bu 1600+ satırı indirmesin */
+const WaiterPage = lazy(() => import("@/pages/waiter"));
+const AdminPage  = lazy(() => import("@/pages/admin"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,6 +21,11 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+/* Sayfa yüklenirken sade arka plan — flicker yok */
+function PageLoading() {
+  return <div className="min-h-[100dvh] bg-[#F8F5F2]" />;
+}
 
 function StaffLanding() {
   const [, navigate] = useLocation();
@@ -68,13 +76,15 @@ function StaffLanding() {
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={StaffLanding} />
-      <Route path="/masa/:tableId" component={MenuPage} />
-      <Route path="/garson" component={WaiterPage} />
-      <Route path="/admin" component={AdminPage} />
-      <Route component={NotFound} />
-    </Switch>
+    <Suspense fallback={<PageLoading />}>
+      <Switch>
+        <Route path="/" component={StaffLanding} />
+        <Route path="/masa/:tableId" component={MenuPage} />
+        <Route path="/garson" component={WaiterPage} />
+        <Route path="/admin" component={AdminPage} />
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
   );
 }
 
