@@ -1,20 +1,43 @@
-// Export your models here. Add one export per file
-// export * from "./posts";
-//
-// Each model/table should ideally be split into different files.
-// Each model/table should define a Drizzle table, insert schema, and types:
-//
-//   import { pgTable, text, serial } from "drizzle-orm/pg-core";
-//   import { createInsertSchema } from "drizzle-zod";
-//   import { z } from "zod/v4";
-//
-//   export const postsTable = pgTable("posts", {
-//     id: serial("id").primaryKey(),
-//     title: text("title").notNull(),
-//   });
-//
-//   export const insertPostSchema = createInsertSchema(postsTable).omit({ id: true });
-//   export type InsertPost = z.infer<typeof insertPostSchema>;
-//   export type Post = typeof postsTable.$inferSelect;
+import { pgTable, text, integer, boolean, jsonb, timestamp, real } from "drizzle-orm/pg-core";
 
-export {}
+export interface LangMap { tr: string; en: string; or: string; am: string; }
+
+export const menuItemsTable = pgTable("menu_items", {
+  id: text("id").primaryKey(),
+  name: jsonb("name").$type<LangMap>().notNull(),
+  description: jsonb("description").$type<LangMap>().notNull(),
+  price: real("price").notNull(),
+  category: text("category").notNull(),
+  image: text("image").notNull().default(""),
+  hidden: boolean("hidden").notNull().default(false),
+});
+
+export const categoriesTable = pgTable("categories", {
+  id: text("id").primaryKey(),
+  name: jsonb("name").$type<LangMap>().notNull(),
+  order: integer("order").notNull().default(0),
+});
+
+export const tablesTable = pgTable("tables", {
+  id: text("id").primaryKey(),
+  number: integer("number").notNull(),
+  location: text("location").notNull().default("İç Salon"),
+  status: text("status").notNull().default("available"),
+});
+
+export const waiterCallsTable = pgTable("waiter_calls", {
+  tableId: text("table_id").primaryKey(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  count: integer("count").notNull().default(1),
+});
+
+export const settingsTable = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value"),
+});
+
+export type MenuItem = typeof menuItemsTable.$inferSelect;
+export type InsertMenuItem = typeof menuItemsTable.$inferInsert;
+export type Category = typeof categoriesTable.$inferSelect;
+export type Table = typeof tablesTable.$inferSelect;
+export type WaiterCall = typeof waiterCallsTable.$inferSelect;
