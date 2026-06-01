@@ -8,7 +8,7 @@ import { INITIAL_MENU, INITIAL_CATEGORIES } from "@/lib/initial-data";
 
 const API_BASE = "/api";
 const BUNDLE_KEY = "al_bundle_v1";
-const BUNDLE_TTL = 60_000; // 1 minute
+const BUNDLE_TTL = 10 * 60_000; // 10 minutes
 
 type Lang = "en" | "am";
 interface LangMap { tr: string; en: string; or: string; am: string; }
@@ -117,10 +117,12 @@ function MenuContent({ tableId }: { tableId: string }) {
       writeBundleCache(data);
       return data;
     },
-    initialData: cachedBundle,
-    initialDataUpdatedAt: cachedBundle ? Date.now() - 5_000 : undefined,
-    staleTime: 30_000,
-    gcTime: 5 * 60_000,
+    initialData: cachedBundle ?? INITIAL_BUNDLE,
+    initialDataUpdatedAt: cachedBundle ? Date.now() - 5_000 : 0,
+    staleTime: cachedBundle ? BUNDLE_TTL : 0,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   const { menu: menuData = INITIAL_BUNDLE.menu, categories = INITIAL_BUNDLE.categories, settings } = bundle;
